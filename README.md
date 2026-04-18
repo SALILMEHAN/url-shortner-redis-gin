@@ -31,7 +31,7 @@ A production-ready URL Shortener backend built using Go, Gin, and Redis, featuri
 ## 📁 Project Structure
 
 ```
-url-shortner/
+url-shortner-redis-gin/
 ├── api/
 │   ├── database/
 │   ├── models/
