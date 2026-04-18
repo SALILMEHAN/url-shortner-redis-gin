@@ -1,0 +1,42 @@
+package routes
+
+import (
+	"net/http"
+	"time"
+
+	"github.com/SALILMEHAN/url-shortner-redis-gin/api/database"
+	"github.com/SALILMEHAN/url-shortner-redis-gin/api/models"
+	"github.com/gin-gonic/gin"
+)
+
+func EditURL(c *gin.Context){
+	shortID:=c.Param("shortID")
+	var body models.Request
+
+	if err:=c.ShouldBind(&body);err!=nil{
+		c.JSON(http.StatusBadRequest, gin.H{
+			"error": "Cannot Parse JSON",
+		})
+		return
+	} 
+
+	val,err:= database.Client.Get(database.Ctx,shortID).Result()
+	if err!=nil || val==""{
+		c.JSON(http.StatusNotFound, gin.H{
+			"error":"ShortID dosen't exists",
+		})
+		return
+	}
+	err = database.Client.Set(database.Ctx, shortID, body.URL, time.Duration(body.Expiry)*time.Hour).Err()
+	if err!=nil{
+		c.JSON(http.StatusInternalServerError, gin.H{
+			"error":"Unable to update the shortend content",
+		})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{
+		"message": "The Content has been Updated !!!",
+	})
+	 
+
+}
